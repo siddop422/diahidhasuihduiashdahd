@@ -13,7 +13,7 @@ An offline-first scientific calculator packaged as a Windows desktop app and an 
 
 ## Build
 
-Requires Node.js 22+, Python 3 with Pillow, Rust stable and Tauri's Windows prerequisites. Android builds also need Android SDK and JDK 21.
+Requires Node.js 24+, Python 3 with Pillow, Rust stable and Tauri's Windows prerequisites. Android builds also need Android SDK and JDK 21.
 
 ```sh
 python -m pip install Pillow
