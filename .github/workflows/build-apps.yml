@@ -28,6 +28,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies
         run: npm install
+      - name: Build offline 3D frontend
+        run: npm run build:web
       - name: Build Windows app and setup EXE
         run: npm run tauri:build
       - name: Upload Windows EXE files
@@ -61,6 +63,8 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm install
+      - name: Bundle offline 3D frontend
+        run: npm run build:web
       - name: Generate Android project
         run: npx cap add android
       - name: Sync web app
