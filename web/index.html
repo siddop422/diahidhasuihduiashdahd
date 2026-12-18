@@ -88,10 +88,79 @@ button.reset{width:100%;height:36px;font-size:.85rem;margin:8px 0;background:var
  .keys{gap:7px 6px}#sci button,#keys button,#keys .f,.std #keys button{height:36px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 button{transition:transform .06s,box-shadow .06s,filter .06s}button:active{filter:brightness(1.15)}
+
+/* Interactive 3D calculator shell */
+#main{width:100%;max-width:920px;padding:14px 16px 34px;margin:0 auto}
+body{background:#17191d;color:#f4f5f6}
+.device{display:none!important}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:4px 2px}
+.appbrand{display:flex;align-items:center;gap:10px;min-width:0}
+.appbrand strong{font-size:1rem;letter-spacing:.13em;color:#f2f4f7}
+.appbrand small{display:block;margin-top:2px;color:#9da6b1;font-size:.65rem;letter-spacing:.12em}
+.brand-dot{width:12px;height:12px;border-radius:50%;background:#6da7df;box-shadow:0 0 18px #397fca}
+.appactions{display:flex;gap:7px;align-items:center}
+.appactions button,.stage-tools button{height:34px;padding:0 11px;border-radius:8px;background:#2a3038;color:#eef2f7;border:1px solid #48515c;box-shadow:0 2px 5px #0005;font-size:.75rem;font-weight:650}
+.appactions button:active,.stage-tools button:active{transform:translateY(1px)}
+#calcStage{position:relative;width:100%;height:min(73svh,760px);min-height:510px;max-height:760px;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#303640 0%,#20252d 48%,#15181d 100%);border:1px solid #3b434e;box-shadow:0 18px 50px #0008,inset 0 1px 0 #ffffff12;touch-action:none}
+#calc3d{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}
+#calc3d:active{cursor:grabbing}
+.stage-tools{position:absolute;left:12px;bottom:12px;display:flex;gap:7px;pointer-events:auto}
+.stage-tools button{height:30px;background:#171b22cc;backdrop-filter:blur(8px)}
+#dragHint{position:absolute;right:12px;bottom:17px;color:#bfc8d2;font-size:.7rem;text-align:right;pointer-events:none;text-shadow:0 1px 4px #000;max-width:58%}
+#settingsPanel{position:absolute;z-index:5;top:58px;right:10px;width:min(360px,calc(100% - 20px));max-height:min(65svh,580px);overflow:auto;border:1px solid #59616c;border-radius:14px;background:#161a20ee;box-shadow:0 18px 50px #000b;backdrop-filter:blur(14px);padding:10px}
+#settingsPanel[hidden]{display:none!important}
+.settings-head{display:flex;align-items:center;justify-content:space-between;color:#eef2f6;padding:2px 4px 10px}
+#settingsClose{width:30px;height:30px;border:0;border-radius:7px;background:#313944;color:#fff;font-size:1.3rem}
+#settingsPanel .set{margin:0;background:#e8ebef;color:#17191d;border-radius:9px}
+#settingsPanel h2{color:#e3e8ee}
+.histhead{margin:18px 2px 8px}
+.histhead h2{color:#dfe5ed;margin:0}
+#hist p{color:#aeb7c2}
+#hist .item{background:#252b33;color:#e7edf4;border:1px solid #3b434d;box-shadow:0 4px 12px #0003}
+#hist .item>div:first-child{color:#dce4ec}
+#hist .item button{background:#3b4653;color:#f2f5f8}
+#clear{margin-top:0}
+.no-3d #calcStage{display:none}
+.no-3d .device{display:block!important;background:#222831}
+.no-3d #app3d .appbar{display:none}
+@media(max-width:560px){
+  #main{padding:10px 10px 28px}
+  .appbar{align-items:flex-start}
+  .appbrand strong{font-size:.85rem}
+  .appbrand small{font-size:.58rem}
+  .appactions{gap:5px}
+  .appactions button{height:32px;padding:0 8px;font-size:.68rem}
+  #calcStage{height:72svh;min-height:470px;border-radius:16px}
+  #dragHint{font-size:.62rem;max-width:54%}
+}
+@media (orientation:landscape) and (max-height:600px){
+  #main{max-width:1100px}
+  #calcStage{height:78svh;min-height:350px}
+}
 </style>
 </head>
 <body>
 <main id="main">
+<section id="app3d">
+  <div class="appbar">
+    <div class="appbrand"><span class="brand-dot"></span><div><strong>KHATARNAK</strong><small>3D SCIENTIFIC CALCULATOR</small></div></div>
+    <div class="appactions">
+      <button type="button" id="mode3d">Scientific mode</button>
+      <button type="button" id="settings3d" aria-label="Open settings">Settings</button>
+    </div>
+  </div>
+  <div id="calcStage">
+    <canvas id="calc3d" aria-label="Interactive 3D calculator. Drag to rotate, use the mouse wheel to zoom, and click the keys."></canvas>
+    <div class="stage-tools">
+      <button type="button" id="resetView" title="Reset camera">Reset view</button>
+      <button type="button" id="fullscreen3d" title="Toggle fullscreen">Fullscreen</button>
+    </div>
+    <div id="dragHint">Loading 3D calculator…</div>
+  </div>
+  <div id="settingsPanel" hidden>
+    <div class="settings-head"><strong>Calculator settings</strong><button type="button" id="settingsClose" aria-label="Close settings">×</button></div>
+  </div>
+</section>
 <div class="device">
 <div class="top"><h1>Khatarnak<small>Scientific calculator</small></h1><div class="tools"><div class="solar" aria-hidden="true"></div>
 <button class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="set"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#17191d"/><circle cx="15" cy="17" r="2.5" fill="#17191d"/></svg></button></div></div>
@@ -363,5 +432,6 @@ addEventListener('keydown',e=>{
 setDeg(deg);mode(load('kc-mode','sci')==='std'?'std':'sci');memShow();drawHist();show();paint();
 </script>
 <script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
+<script type="module" src="./app3d.js"></script>
 </body>
 </html>
