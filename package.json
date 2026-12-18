@@ -5,16 +5,19 @@
   "description": "Offline scientific calculator for Windows and Android",
   "scripts": {
     "tauri": "tauri",
-    "tauri:build": "tauri build --bundles nsis",
+    "tauri:build": "npm run build:web && tauri build --bundles nsis",
     "android:add": "cap add android",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "build:web": "esbuild src/3d.js --bundle --format=esm --target=es2020 --outfile=web/app3d.js --minify"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
-    "@capacitor/core": "9.2.0"
+    "@capacitor/core": "9.2.0",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0",
-    "@tauri-apps/cli": "^2.0.0"
+    "@tauri-apps/cli": "^2.0.0",
+    "esbuild": "^0.25.0"
   }
 }
