@@ -1,0 +1,8 @@
+{
+  "appId": "com.siddop422.khatarnakcalculator",
+  "appName": "Khatarnak Calculator",
+  "webDir": "web",
+  "android": {
+    "allowMixedContent": false
+  }
+}
