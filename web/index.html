@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191d">
+<meta name="description" content="Khatarnak offline scientific calculator">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<style>body{margin:0}[hidden]{display:none!important}*{box-sizing:border-box}</style>
+<title>Khatarnak Calculator</title>
+<meta name="claude:search" content="A scientific calculator. Type or tap to compute with trig, logs, powers, roots, factorial and memory, with live preview and history. Looks like a real graphite handheld calculator with an LCD screen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* realistic handheld: graphite body, solar strip, grey-green LCD, moulded keys */
+:root{color-scheme:light;--bg:#d9dbde;--body1:#3a3e45;--body2:#24272c;--lcd:#c3cdb6;--ink:#1c2419;--key:#50555e;--num:#e8e9ea;--dark:#17191d;--light:#f4f5f6;--op:#1f5a96;--clr:#a83a32;--sec:#c9ced6}
+body{margin:0;min-height:100vh;min-height:100svh;background:#17191d;color:var(--light);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:flex-start}
+main{width:100%;max-width:454px;margin:0 auto;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.device{background:linear-gradient(160deg,var(--body1),var(--body2));border-radius:22px 22px 34px 34px;padding:18px 16px 24px;box-shadow:0 18px 40px #0006,inset 0 1px 1px #fff4,inset 0 -3px 6px #0008}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:.85rem;margin:0;font-weight:700;color:var(--sec)}h1 small{display:block;font-weight:400;font-size:.7rem}
+.solar{width:96px;height:26px;border:2px solid var(--dark);border-radius:3px;background:repeating-linear-gradient(90deg,#3b2a26 0 22px,#1a1210 22px 24px)}
+.lcd{background:var(--lcd);color:var(--ink);border:8px solid var(--dark);border-radius:8px;padding:6px 10px;box-shadow:inset 0 3px 8px #0005;font-family:ui-monospace,'Cascadia Mono','Consolas',monospace;text-align:right}
+.bar{display:flex;justify-content:space-between;font-size:.75rem;min-height:1.1rem}
+#expr{font-size:1.15rem;min-height:1.6rem;white-space:nowrap;overflow-x:auto}
+#out{font-size:2.3rem;overflow-wrap:anywhere;min-height:2.8rem}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:11px 8px;margin-top:18px}
+button{font:600 1.1rem 'Inter',system-ui,sans-serif;background:var(--key);color:var(--light);border:0;border-radius:7px;height:46px;cursor:pointer;min-width:0;box-shadow:0 3px 0 #0009,inset 0 1px 0 #fff3}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #0009}button:focus-visible{outline:2px solid #6ab0ff}
+.f{font-size:.9rem;font-weight:500;background:var(--dark);height:38px;align-self:center}
+.o{background:var(--op);font-size:1.3rem}.c{background:var(--clr)}
+.keys button:not([class]){background:var(--num);color:var(--dark);font-size:1.3rem}
+.eq{background:var(--op);font-size:1.4rem;grid-column:span 2}
+h2{font-size:.85rem;color:var(--sec);margin:22px 0 8px}
+#hist button{display:block;width:100%;height:auto;text-align:right;padding:8px 12px;margin-bottom:8px;background:var(--light);color:var(--dark);box-shadow:0 1px 2px #0003;font:400 .95rem 'Share Tech Mono',monospace;overflow-wrap:anywhere}
+#hist p{color:var(--light);margin:0}
+.tools{display:flex;gap:10px;align-items:center}
+.keys button.gear,button.gear{width:36px;height:32px;padding:0;display:grid;place-items:center;background:var(--dark)}
+.set{background:var(--light);color:var(--dark);border-radius:10px;padding:4px 14px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-weight:600;font-size:.95rem;cursor:pointer}
+.row+.row{border-top:1px solid var(--sec)}
+.row input[type=checkbox]{appearance:none;width:44px;height:24px;border-radius:12px;background:#8b919b;position:relative;margin:0;flex:none;cursor:pointer}
+.row input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.row input[type=checkbox]:checked{background:var(--op)}.row input[type=checkbox]:checked::after{left:23px}
+.row input:focus-visible{outline:2px solid #6ab0ff}
+.f{background:var(--fn,#17191d);color:var(--on-fn,#f4f5f6)}
+.keys button:not([class]){color:var(--on-num,#17191d)}
+.o,.eq{color:var(--on-op,#f4f5f6)}
+h1{color:var(--on-body,#c9ced6)}
+.gear{color:#f4f5f6}
+.group{border-top:1px solid var(--sec);padding:10px 0 4px}
+.group>span{font-weight:600;font-size:.95rem}
+.themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button.th{height:34px;padding:0 10px;font-size:.8rem;display:flex;align-items:center;gap:6px;background:#fff;color:#17191d;box-shadow:0 0 0 1px #0003}
+button.th i{width:16px;height:16px;border-radius:50%}
+button.th[aria-pressed=true]{box-shadow:0 0 0 2px #1f5a96}
+.row input[type=color]{width:44px;height:28px;padding:0;border:0;background:none;cursor:pointer;flex:none}
+button.reset{width:100%;height:36px;font-size:.85rem;margin:8px 0;background:var(--sec);color:var(--dark)}
+.keys{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#out{max-height:9rem;overflow-y:auto}
+#expr{font-size:1.6rem;min-height:2.6rem;cursor:text;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;padding:0 8px 8px;margin-right:-8px}
+.caret{display:inline-block;width:2px;height:1.2em;margin:0 -1px;vertical-align:text-bottom;background:#1463ff;position:relative;animation:blink 1s steps(1) infinite}
+.caret::after{content:"";position:absolute;top:100%;left:-4px;border:5px solid transparent;border-bottom-color:#1463ff;border-top:0}
+@keyframes blink{50%{background:transparent}}
+#sci{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 6px}
+#sci[hidden]{display:none}
+#sci button{height:36px;font-size:.82rem;padding:0}
+#keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+#keys .f{height:46px;font-size:1.15rem}
+#keys .eq{grid-column:auto}
+.std #keys button{height:60px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg button{height:30px;font-size:.78rem;background:#0004;color:var(--on-body,#f4f5f6);box-shadow:none}
+.seg button[aria-pressed=true]{background:var(--light);color:var(--dark)}
+.bar{gap:8px}#note{flex:1;text-align:center}
+.lcdfoot{display:flex;justify-content:flex-end}
+#copy{height:24px;font-size:.7rem;padding:0 10px;background:#0002;color:var(--ink);box-shadow:none}
+.histhead{display:flex;justify-content:space-between;align-items:center}
+#clear{height:32px;font-size:.78rem;padding:0 12px;background:var(--clr);color:#fff;margin-top:12px}
+.item{background:var(--light);color:var(--dark);border-radius:7px;padding:8px 10px;margin-bottom:8px;box-shadow:0 1px 2px #0003}
+.item>div:first-child{font:400 .95rem 'Share Tech Mono',monospace;text-align:right;overflow-wrap:anywhere}
+.item>div+div{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+#hist .item button{display:block;width:auto;height:30px;margin:0;padding:0 10px;font:600 .75rem 'Inter',system-ui,sans-serif;background:var(--sec);box-shadow:none}
+@media (orientation:landscape) and (max-height:600px){
+ main{max-width:920px;padding-block:8px}.device{padding:10px 12px 14px}.top,.seg{margin-bottom:6px}
+ #out{max-height:4.5rem}.pads{display:flex;gap:14px;align-items:flex-start}.pads>.keys{flex:1;min-width:0;margin-top:10px}
+ .keys{gap:7px 6px}#sci button,#keys button,#keys .f,.std #keys button{height:36px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+button{transition:transform .06s,box-shadow .06s,filter .06s}button:active{filter:brightness(1.15)}
+</style>
+</head>
+<body>
+<main id="main">
+<div class="device">
+<div class="top"><h1>Khatarnak<small>Scientific calculator</small></h1><div class="tools"><div class="solar" aria-hidden="true"></div>
+<button class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="set"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#17191d"/><circle cx="15" cy="17" r="2.5" fill="#17191d"/></svg></button></div></div>
+<div class="set" id="set" hidden><label class="row">Tap Noise<input type="checkbox" role="switch" id="snd"></label><label class="row">Vibration (Android)<input type="checkbox" role="switch" id="vib"></label>
+<div class="group"><span>Theme</span><div class="themes" id="themes"></div></div>
+<div id="pick"></div>
+<button class="reset" id="reset">Reset colours</button></div>
+<div class="seg" role="group" aria-label="Calculator mode"><button id="m-std">Standard</button><button id="m-sci">Scientific</button></div>
+<div class="lcd"><div class="bar"><span id="mode">DEG</span><span id="note"></span><span id="mem"></span></div><div id="expr"></div><div id="out" aria-live="polite">0</div><div class="lcdfoot"><button id="copy">Copy result</button></div></div>
+<div class="pads"><div class="keys" id="sci"></div><div class="keys" id="keys"></div></div>
+</div>
+<div class="histhead"><h2>History</h2><button id="clear">Clear history</button></div>
+<div id="hist"></div>
+</main>
+<script>
+/* ---------- engine: exact fractions on BigInt; a:true marks an approximate value ---------- */
+const MAX=20000,fail=m=>{throw m},big=()=>fail('Number too big');
+const abs=a=>a<0n?-a:a,len=a=>abs(a).toString().length;
+function Q(n,d=1n,a=false){
+ if(d===0n)fail('Cannot divide by zero');
+ if(d<0n){n=-n;d=-d}
+ let x=abs(n),y=d;while(y)[x,y]=[y,x%y];
+ n/=x;d/=x;if(len(n)>MAX||len(d)>MAX)big();return{n,d,a}}
+function dec(s,a=false){const m=/^(-?)(\d*)\.?(\d*)(?:[eE]([+-]?\d+))?$/.exec(s);if(!m||!(m[2]+m[3]))fail('Wrong number');
+ const x=Number(m[4]||0)-m[3].length;if(Math.abs(x)>MAX)big();
+ const n=BigInt((m[2]+m[3])||'0')*(m[1]?-1n:1n);return x<0?Q(n,10n**BigInt(-x),a):Q(n*10n**BigInt(x),1n,a)}
+const add=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d,a.a||b.a),mul=(a,b)=>Q(a.n*b.n,a.d*b.d,a.a||b.a),
+ div=(a,b)=>Q(a.n*b.d,a.d*b.n,a.a||b.a),neg=a=>Q(-a.n,a.d,a.a),sub=(a,b)=>add(a,neg(b));
+const floor=a=>{let q=a.n/a.d;if(a.n<0n&&q*a.d!==a.n)q--;return Q(q,1n,a.a)};
+const lg=n=>{const s=abs(n).toString();return s.length<16?Math.log10(Number(s)):Math.log10(Number(s.slice(0,15)))+s.length-15};
+const log10=a=>{if(a.n<=0n)fail('Log needs a number above 0');return lg(a.n)-lg(a.d)};
+function toNum(a){const s=a.n<0n?-1:1,l=lg(a.n)-lg(a.d);if(a.n===0n)return 0;
+ const v=len(a.n)<300&&len(a.d)<300?Number(a.n)/Number(a.d):s*10**l;if(!isFinite(v))big();return v}
+const approx=v=>{if(Number.isNaN(v))fail('Not a real number');if(!isFinite(v))big();return dec(v.toPrecision(15),true)};
+const whole=(a,what,max)=>{if(a.d!==1n||a.n<0n)fail(what+' needs a whole number (0 or more)');if(a.n>BigInt(max))big();return a.n};
+function iroot(x,k){if(x<2n)return x;let r=1n<<BigInt(Math.ceil(x.toString(2).length/Number(k))),y;
+ while((y=((k-1n)*r+x/r**(k-1n))/k)<r)r=y;return r}
+function root(a,k){
+ if(k<1n||k>1000n)fail('Root must be 1 to 1000');
+ const minus=a.n<0n;if(minus&&k%2n===0n)fail('Even root of a negative number is not real');
+ const m=abs(a.n),n=iroot(m,k),d=iroot(a.d,k);let r;
+ if(n**k===m&&d**k===a.d)r=Q(n,d,a.a);else r=approx(10**((lg(m)-lg(a.d))/Number(k)));
+ return minus?neg(r):r}
+function power(a,b){
+ if(b.d===1n){const e=abs(b.n);let r;
+  if(a.n===0n){if(b.n<0n)fail('Cannot divide by zero');return Q(e?0n:1n)}
+  if(a.d===1n&&abs(a.n)===1n)return Q(a.n<0n&&e%2n?-1n:1n,1n,a.a||b.a);
+  if(e>100000n||Number(e)*Math.max(len(a.n),len(a.d))>MAX*2)big();
+  r=Q(a.n**e,a.d**e,a.a||b.a);return b.n<0n?div(Q(1n),r):r}
+ if(a.n<0n){if(b.d%2n===0n||b.d>1000n)fail('Negative number with this power is not real');return power(root(a,b.d),Q(b.n))}
+ if(a.n===0n){if(b.n<0n)fail('Cannot divide by zero');return Q(0n)}
+ if(b.d<=1000n&&abs(b.n)<=1000n)return power(root(a,b.d),Q(b.n));
+ return approx(10**(toNum(b)*log10(a)))}
+function fact(a){let r=1n;const n=whole(a,'Factorial',5000);for(let k=2n;k<=n;k++)r*=k;return Q(r)}
+function perm(a,b,comb){const n=whole(a,'nPr / nCr',100000),r=whole(b,'nPr / nCr',100000);if(r>n)fail('r cannot be bigger than n');
+ let k=comb&&r>n-r?n-r:r;if(k>5000n)big();let p=1n;
+ for(let i=0n;i<k;i++){p*=n-i;if(comb)p/=i+1n;else if(i%500n===0n&&len(p)>MAX)big()}return Q(p)}
+const FN=['sin⁻¹(','cos⁻¹(','tan⁻¹(','sin(','cos(','tan(','log₂(','log(','ln(','√(','∛(','abs(','floor(','ceil('];
+const WORDS=[...FN,'Ans','mod','ʸ√'].map(x=>x.replace('(','\\(')).join('|');
+const TOKEN=new RegExp('\\d+\\.?\\d*(?:E[−-]?\\d+)?|\\.\\d+(?:E[−-]?\\d+)?|'+WORDS+'|[PCπe^!%÷×−+()-]','g');
+const UNIT=new RegExp(WORDS+'|.','g');
+const isNum=x=>x!==undefined&&/^\.?\d/.test(x);
+function call(f,v,deg){
+ const k=deg?Math.PI/180:1,clean=y=>Math.abs(y)<1e-15?0:y;
+ if(f==='√(')return root(v,2n);if(f==='∛(')return root(v,3n);
+ if(f==='abs(')return v.n<0n?neg(v):v;if(f==='floor(')return floor(v);if(f==='ceil(')return neg(floor(neg(v)));
+ if(f==='log(')return approxOrInt(log10(v));if(f==='log₂(')return approxOrInt(log10(v)/Math.log10(2));if(f==='ln(')return approxOrInt(log10(v)*Math.LN10);
+ if(f.includes('⁻¹')){const x=toNum(v);if(f[0]!=='t'&&Math.abs(x)>1)fail(f.slice(0,-1)+' needs a value from −1 to 1');
+  return approx({s:Math.asin,c:Math.acos,t:Math.atan}[f[0]](x)/k)}
+ if(deg){const full=Q(360n);v=sub(v,mul(full,floor(div(v,full))));
+  if(v.d===1n&&f==='tan('&&v.n%180n===90n)fail('tan is not defined at this angle')}
+ const x=toNum(v)*k;if(f==='tan('&&Math.abs(Math.cos(x))<1e-14)fail('tan is not defined at this angle');
+ return approx(clean({'sin(':Math.sin,'cos(':Math.cos,'tan(':Math.tan}[f](x)))}
+const approxOrInt=y=>{const r=Math.round(y);return Math.abs(y-r)<1e-12?Q(BigInt(r),1n,true):approx(y)};
+function openBrackets(src){let n=0;for(const c of src){if(c==='(')n++;else if(c===')'&&--n<0)fail('Extra ) : a ( is missing')}return n}
+function evaluate(src,deg,ans){
+ const t=src.match(TOKEN)||[];if(t.join('')!==src)fail('Wrong expression');
+ openBrackets(src);let i=0,depth=0;const peek=()=>t[i];
+ const starts=x=>x!==undefined&&(FN.includes(x)||['Ans','π','e','('].includes(x));
+ function sum(){if(++depth>500)fail('Too many brackets');let v=term();while(['+','−','-'].includes(peek())){const op=t[i++],j=i;let r=term();
+   if(t[i-1]==='%'&&i-j===2)r=mul(r,v);v=op==='+'?add(v,r):sub(v,r)}depth--;return v}
+ function term(){let v=unary();for(;;){const x=peek();
+   if(x==='×'){i++;v=mul(v,unary())}else if(x==='÷'){i++;v=div(v,unary())}
+   else if(x==='mod'){i++;const b=unary();v=sub(v,mul(b,floor(div(v,b))))}
+   else if(starts(x)||(isNum(x)&&t[i-1]===')'))v=mul(v,unary());else return v}}
+ function unary(){if(peek()==='−'||peek()==='-'){i++;return neg(unary())}if(peek()==='+'){i++;return unary()}return choose()}
+ function choose(){let v=pow();while(peek()==='P'||peek()==='C'){const c=t[i++]==='C';v=perm(v,pow(),c)}return v}
+ function pow(){const v=post();if(peek()==='^'){i++;return power(v,unary())}
+   if(peek()==='ʸ√'){i++;const x=unary();if(v.d!==1n)fail('Root must be a whole number');return root(x,v.n)}return v}
+ function post(){let v=atom();for(;;){if(peek()==='!'){i++;v=fact(v)}else if(peek()==='%'){i++;v=div(v,Q(100n))}else return v}}
+ function group(){const v=sum();if(peek()===')')i++;return v}
+ function atom(){const x=t[i++];
+  if(x===undefined)fail('A number is missing');
+  if(x==='(')return group();
+  if(x==='π')return approx(Math.PI);if(x==='e')return approx(Math.E);if(x==='Ans')return ans;
+  if(FN.includes(x))return call(x,group(),deg);
+  if(isNum(x))return dec(x.replace('−','-'));
+  fail('Wrong expression')}
+ const v=sum();if(i<t.length)fail('Wrong expression');return v}
+/* ---------- formatting ---------- */
+function sci(a,sig){if(a.n===0n)return '0';
+ let n=abs(a.n),e=len(n)-len(a.d);const scaled=k=>k>=0?[n*10n**BigInt(k),a.d]:[n,a.d*10n**BigInt(-k)];
+ let [p,q]=scaled(-e);if(p<q){e--}
+ [p,q]=scaled(sig-1-e);let m=(2n*p+q)/(2n*q),s=m.toString();if(s.length>sig){e++;s=s.slice(0,sig)}
+ s=(s[0]+'.'+s.slice(1)).replace(/\.?0+$/,'');return (a.n<0n?'-':'')+s+'E'+e}
+function plain(a,digits){
+ const n=abs(a.n);let r=n%a.d,f='',sig=n/a.d?1:0,c=0;
+ while(r&&c<digits&&f.length<MAX){r*=10n;const q=r/a.d;r%=a.d;f+=q;if(q||sig){sig=1;c++}}
+ f=f.replace(/0+$/,'');return (a.n<0n?'-':'')+(n/a.d)+(f?'.'+f:'')}
+function fmt(a){
+ if(!a.a)return plain(a,30);
+ if(a.n===0n)return '0';
+ const x=sci(a,15),e=Number(x.split('E')[1]);if(e>=15||e<-9)return x;
+ const r=dec(x);return plain(r,20)}
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const pack=a=>[String(a.n),String(a.d),a.a?1:0],unpack=p=>Q(BigInt(p[0]),BigInt(p[1]),!!p[2]);
+let s='',cur=0,done=false,last=null,view=0,deg=load('kc-deg',true)!==false,ans=Q(0n),mem=null;
+let hist=load('kc',[]);if(!Array.isArray(hist))hist=[];
+try{const m=load('kc-mem',null);if(m)mem=unpack(m)}catch(e){}
+try{if(hist[0])ans=hist[0][2]?unpack(hist[0][2]):dec(String(hist[0][1]))}catch(e){}
+const cut=x=>x.length>40?x.slice(0,30)+'… ('+x.length+' characters)':x;
+const asInput=a=>{let x=(a.a||a.d===1n)?fmt(a):(plain(a,30));const exact=a.a||a.d===1n||dec(x).n*a.d===a.n*dec(x).d;
+ if(!exact)x=(a.n<0n?'-':'')+abs(a.n)+'÷'+a.d;x=x.replace(/-/g,'−');return a.n<0n||!exact?'('+x+')':x};
+function result(t){const o=$('out');o.textContent=t;o.style.fontSize=t.length<15?'2.3rem':t.length<40?'1.5rem':'1.1rem';o.scrollTop=0}
+function draw(){
+ const x=$('expr');x.textContent='';let p=0;
+ const caret=()=>{const c=document.createElement('i');c.className='caret';x.append(c);return c};
+ let c=cur===0?caret():null;
+ (s.match(UNIT)||[]).forEach(u=>{const e=document.createElement('span');p+=u.length;e.textContent=u;e.dataset.p=p;x.append(e);if(p===cur)c=caret()});
+ if(c){const d=c.getBoundingClientRect().left-x.getBoundingClientRect().left;
+  if(d<24)x.scrollLeft+=d-24;else if(d>x.clientWidth-14)x.scrollLeft+=d-x.clientWidth+14}
+}
+function place(px){
+ let best=0,gap=Infinity;const all=[...$('expr').querySelectorAll('span')];
+ const test=(at,pos)=>{const g=Math.abs(px-at);if(g<gap){gap=g;best=pos}};
+ if(all.length)test(all[0].getBoundingClientRect().left,0);
+ all.forEach(e=>test(e.getBoundingClientRect().right,+e.dataset.p));
+ cur=best;done=false;draw()}
+$('expr').onpointerdown=e=>{$('expr').setPointerCapture(e.pointerId);place(e.clientX)};
+$('expr').onpointermove=e=>{if($('expr').hasPointerCapture(e.pointerId))place(e.clientX)};
+function note(){let t='';try{const n=openBrackets(s);if(n)t=n+' ) missing, auto closed'}catch(e){t='Extra )'}$('note').textContent=t}
+function memShow(){$('mem').textContent=mem?'M = '+(x=>x.length>14?x.slice(0,12)+'…':x)(fmt(mem)):''}
+function show(){
+ draw();note();
+ if(done)return;
+ last=null;view=0;
+ if(!s){result('0');return}
+ try{result(fmt(evaluate(s,deg,ans)))}catch(e){result('…')}
+}
+const error=e=>result(typeof e==='string'?e:'Math error');
+function drawHist(){
+ const h=$('hist');h.textContent='';$('clear').hidden=!hist.length;
+ if(!hist.length){h.innerHTML='<p>No calculations yet.</p>';return}
+ hist.forEach(([q,r,p])=>{const row=document.createElement('div');row.className='item';
+  const t=document.createElement('div');t.textContent=cut(q)+' = '+cut(String(r));row.append(t);
+  const bar=document.createElement('div');row.append(bar);
+  const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{tap();f(b)};bar.append(b)};
+  btn('Use result',()=>press(asInput(p?unpack(p):dec(String(r))),true));
+  btn('Edit',()=>{s=q;cur=s.length;done=false;show();$('expr').scrollIntoView({block:'center'})});
+  btn('Copy',b=>copy(String(r),b));h.append(row)});
+}
+function copy(text,b){const old=b.textContent,say=m=>{b.textContent=m;setTimeout(()=>b.textContent=old,1200)};
+ const manual=()=>{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();say(ok?'Copied':'Copy failed')};
+ try{navigator.clipboard.writeText(text).then(()=>say('Copied'),manual)}catch(e){manual()}}
+let ac;
+function tap(){
+ if($('vib').checked){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+ if(!$('snd').checked)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.type='triangle';o.frequency.setValueAtTime(1400,t);o.frequency.exponentialRampToValueAtTime(500,t+.04);
+  g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.06)}catch(e){}
+}
+try{$('snd').checked=localStorage.getItem('kc-snd')==='1';$('vib').checked=localStorage.getItem('kc-vib')!=='0'}catch(e){}
+['snd','vib'].forEach(id=>$(id).onchange=()=>{try{localStorage.setItem('kc-'+id,$(id).checked?'1':'0')}catch(e){}tap()});
+$('gear').onclick=()=>{$('set').hidden=!$('set').hidden;$('gear').setAttribute('aria-expanded',!$('set').hidden);tap()};
+const PARTS=[['body','Calculator body'],['num','Number keys'],['fn','Function keys'],['op','Operator keys'],['clr','Clear keys']];
+const THEMES={Graphite:['#3a3e45','#e8e9ea','#17191d','#1f5a96','#a83a32'],
+ Silver:['#c4c8ce','#ffffff','#4a515c','#c2630a','#9b2c2c'],
+ Navy:['#1d2f52','#eef1f6','#0e1a30','#b8862b','#a23b3b'],
+ Forest:['#24463a','#eef0e6','#132a22','#a8641f','#96382f'],
+ Maroon:['#57222c','#f3ece6','#2b1016','#a67c2e','#1f4e79'],
+ Rose:['#d9a5ad','#fff7f5','#6d3f4a','#a8435c','#4a2a32']};
+let col=[...THEMES.Graphite];
+{const c=load('kc-col',null);if(Array.isArray(c)&&c.length===5&&c.every(x=>/^#[0-9a-f]{6}$/i.test(x)))col=c}
+function ink(c){const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+ return .2126*r+.7152*g+.0722*b>.18?'#000000':'#ffffff'}
+function paint(keep){
+ const set=(n,v)=>document.documentElement.style.setProperty(n,v);
+ const [body,num,fn,op,clr]=col;
+ set('--body1',body);set('--body2','color-mix(in srgb,'+body+' 75%,#000)');set('--on-body',ink(body));
+ set('--num',num);set('--on-num',ink(num));set('--fn',fn);set('--on-fn',ink(fn));
+ set('--op',op);set('--on-op',ink(op));set('--clr',clr);
+ document.querySelectorAll('.c').forEach(b=>b.style.color=ink(clr));
+ PARTS.forEach(([id],i)=>$('col-'+id).value=col[i]);
+ document.querySelectorAll('.th').forEach(b=>b.setAttribute('aria-pressed',THEMES[b.dataset.t].join()===col.join()));
+ if(keep)save('kc-col',col);
+}
+Object.entries(THEMES).forEach(([n,c])=>{const b=document.createElement('button');b.className='th';b.dataset.t=n;
+ b.innerHTML='<i style="background:'+c[0]+'"></i>'+n;b.onclick=()=>{tap();col=[...c];paint(true)};$('themes').append(b)});
+PARTS.forEach(([id,label],i)=>{const l=document.createElement('label');l.className='row';
+ l.innerHTML=label+'<input type="color" id="col-'+id+'">';$('pick').append(l);
+ l.lastChild.oninput=e=>{col[i]=e.target.value;paint(true)}});
+$('reset').onclick=()=>{tap();col=[...THEMES.Graphite];paint(true)};
+function setDeg(v){deg=v;save('kc-deg',v);$('mode').textContent=$('degkey').textContent=v?'DEG':'RAD'}
+function mode(m){const std=m==='std';$('sci').hidden=std;$('main').classList.toggle('std',std);
+ $('m-std').setAttribute('aria-pressed',std);$('m-sci').setAttribute('aria-pressed',!std);save('kc-mode',m)}
+$('m-std').onclick=()=>{tap();mode('std')};$('m-sci').onclick=()=>{tap();mode('sci')};
+$('copy').onclick=()=>{tap();copy($('out').textContent,$('copy'))};
+let armed;
+$('clear').onclick=()=>{tap();const b=$('clear');
+ if(!armed){b.textContent='Tap again to clear';armed=setTimeout(()=>{armed=0;b.textContent='Clear history'},3000);return}
+ clearTimeout(armed);armed=0;b.textContent='Clear history';hist=[];save('kc',hist);drawHist()};
+/* inserts text at the cursor */
+function insert(k){
+ if(done){s=/^([+×÷^!%−PC]|mod|ʸ√)/.test(k)?'Ans':'';cur=s.length;done=false}
+ let a=s.slice(0,cur),z=s.slice(cur);
+ if(/^[\d.]/.test(k)&&/(Ans|π|e|\)|!|%)$/.test(a))a+='×';
+ if(/^[\d.(]/.test(k)===false&&k==='E'&&!/\d\.?$/.test(a))a+='1';
+ if(k==='.'){if(/\d*\.\d*$/.test(a))return;if(!/\d$/.test(a))k='0.'}
+ if(/^([+×÷−^]|mod)$/.test(k)){if(k==='−')a=a.replace(/[+−]$/,'');else{a=a.replace(/([+×÷−^]|mod)+$/,'');z=z.replace(/^([+×÷^]|mod)/,'')}}
+ a+=k;s=a+z;cur=a.length}
+function press(k,text){
+ if(text){insert(k)}
+ else if(k==='deg'){setDeg(!deg);done=false}
+ else if(k==='AC'){s='';cur=0;done=false}
+ else if(k==='⌫'){const a=s.slice(0,cur),u=a.match(UNIT)||[];u.pop();const n=u.join('');s=n+s.slice(cur);cur=n.length;done=false}
+ else if(k==='del'){const z=(s.slice(cur).match(UNIT)||[]).slice(1).join('');s=s.slice(0,cur)+z;done=false}
+ else if(['left','right','home','end'].includes(k)){let p=0;const stops=[0,...(s.match(UNIT)||[]).map(x=>p+=x.length)];
+  cur=k==='home'?0:k==='end'?s.length:k==='left'?Math.max(0,...stops.filter(x=>x<cur)):stops.find(x=>x>cur)??s.length;done=false;draw();return}
+ else if(k==='MC'){mem=null;save('kc-mem',null);memShow();return}
+ else if(k==='M+'||k==='M−'){try{const v=done&&last?last:s?evaluate(s,deg,ans):ans;mem=(k==='M+'?add:sub)(mem||Q(0n),v);save('kc-mem',pack(mem));memShow()}catch(e){error(e)}return}
+ else if(k==='MR'){if(!mem)return;insert(asInput(mem))}
+ else if(k==='rand'){const r=new Uint32Array(1);crypto.getRandomValues(r);insert('0.'+String(r[0]%1e8).padStart(8,'0'))}
+ else if(k==='±'){if(done){s='−(Ans)';done=false}else if(s.startsWith('−(')&&s.endsWith(')'))s=s.slice(2,-1);else s=s?'−('+s+')':'−';cur=s.length}
+ else if(k==='sd'){if(!last){try{if(!s)return;last=evaluate(s,deg,ans)}catch(e){error(e);return}}
+  view=(view+1)%3;const frac=last.d===1n?fmt(last):String(last.n)+'/'+last.d;
+  if(view===1&&(last.a||String(last.d).length>15))view=2;
+  result(view===1?frac:view===2?sci(last,15):fmt(last));return}
+ else if(k==='='){
+  if(!s||done)return;
+  s=s.replace(/([+×÷−^]|mod)+$/,'');cur=s.length;
+  try{const v=evaluate(s,deg,ans),r=fmt(v);const full=s+')'.repeat(openBrackets(s));
+   hist.unshift([full,r,pack(v)]);hist=hist.slice(0,30);s=full;cur=s.length;ans=last=v;view=0;done=true;result(r);save('kc',hist);drawHist()}
+  catch(e){error(e)}
+  draw();note();return}
+ else insert(k);
+ show()}
+const KEY=([l,c,v,label],box)=>{const b=document.createElement('button');b.type='button';b.textContent=l;if(c)b.className=c;
+ b.setAttribute('aria-label',label||l);if(v==='deg')b.id='degkey';
+ const hit=()=>{tap();press(v||l)};b.onpointerdown=e=>{if(e.button===0){e.preventDefault();hit()}};b.onclick=e=>{if(e.detail===0)hit()};$(box).append(b)};
+[['DEG','f','deg'],['MC','f'],['MR','f'],['M+','f'],['M−','f'],['S⇔D','f','sd'],
+['(','f'],[')','f'],['Ans','f'],['EXP','f','E'],['mod','f'],['Ran#','f','rand'],
+['sin','f','sin('],['cos','f','cos('],['tan','f','tan('],['π','f'],['e','f'],['|x|','f','abs('],
+['sin⁻¹','f','sin⁻¹('],['cos⁻¹','f','cos⁻¹('],['tan⁻¹','f','tan⁻¹('],['⌊x⌋','f','floor(','floor'],['⌈x⌉','f','ceil(','ceiling'],['x!','f','!'],
+['x²','f','^2'],['xʸ','f','^'],['√','f','√('],['∛','f','∛('],['ʸ√','f','ʸ√'],['1/x','f','^(−1)'],
+['log','f','log('],['ln','f','ln('],['log₂','f','log₂('],['eˣ','f','e^('],['nPr','f','P'],['nCr','f','C']].forEach(k=>KEY(k,'sci'));
+[['AC','c'],['⌫','c',null,'backspace'],['%','f'],['÷','o'],['7'],['8'],['9'],['×','o'],['4'],['5'],['6'],['−','o'],
+['1'],['2'],['3'],['+','o'],['±','f'],['0'],['.'],['=','eq']].forEach(k=>KEY(k,'keys'));
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if((e.key==='Enter'||e.key===' ')&&/^(BUTTON|INPUT)$/.test(e.target.tagName))return;
+ const m={'*':'×','/':'÷','-':'−',Enter:'=','=':'=',Backspace:'⌫',Delete:'del',Escape:'AC',ArrowLeft:'left',ArrowRight:'right',Home:'home',End:'end',
+  s:'sin(',c:'cos(',t:'tan(',l:'log(',n:'ln(',r:'√(',p:'π',E:'E',P:'P',C:'C',m:'mod'},k=m[e.key]||e.key;
+ if(/^[\d.+()^!%×÷−eEPCπ=]$/.test(k)||Object.values(m).includes(k)){e.preventDefault();tap();press(k)}});
+setDeg(deg);mode(load('kc-mode','sci')==='std'?'std':'sci');memShow();drawHist();show();paint();
+</script>
+<script>if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
+</body>
+</html>
