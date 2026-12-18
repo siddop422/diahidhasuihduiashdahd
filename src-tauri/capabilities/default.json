@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Default window permissions for the calculator",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
